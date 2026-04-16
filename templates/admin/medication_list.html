@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>常用药品管理</h2>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3>药品列表</h3>
+                <a href="{% url 'medication_add' %}" class="btn btn-primary">添加药品</a>
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="get" class="mb-4">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="搜索药品名称" name="search" value="{{ search }}">
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-secondary" type="submit">搜索</button>
+                    </div>
+                </div>
+            </form>
+            
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>药品名称</th>
+                        <th>常规剂量</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medication in medications %}
+                    <tr>
+                        <td>{{ medication.name }}</td>
+                        <td>{{ medication.normal_dose }}</td>
+                        <td>{{ medication.create_time|date:'Y-m-d H:i:s' }}</td>
+                        <td>
+                            <a href="{% url 'medication_edit' medication.id %}" class="btn btn-sm btn-primary">编辑</a>
+                            <a href="{% url 'medication_delete' medication.id %}" class="btn btn-sm btn-danger ml-1">删除</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center">暂无药品记录</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            {% include 'includes/pagination.html' with page=medications %}
+        </div>
+    </div>
+</div>
+{% endblock %}

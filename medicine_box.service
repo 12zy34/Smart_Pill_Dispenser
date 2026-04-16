@@ -1,0 +1,13 @@
+[Unit]
+Description=Django Medication Management System
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/path/to/medicine1
+ExecStart=/path/to/venv/bin/gunicorn --config /path/to/medicine1/gunicorn.conf.py medicine_box.wsgi:application
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

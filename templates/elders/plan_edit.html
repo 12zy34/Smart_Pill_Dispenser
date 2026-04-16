@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}修改服药计划{% endblock %}
+
+{% block content %}
+  <div class="form-container">
+    <h2 class="form-title">修改服药计划</h2>
+    
+    {% if limited %}
+    <div style="background: #fff2e8; border: 1px solid #ffd591; padding: 16px; margin: 16px 0; border-radius: 4px;">
+      <p style="color: #d46b08; margin: 0;">已生效计划不可修改关联老人和服药频率</p>
+    </div>
+    {% endif %}
+    
+    <form method="post">
+      {% csrf_token %}
+      
+      {% if form.non_field_errors %}
+      <div style="background: #fff2f0; border: 1px solid #ffccc7; padding: 16px; margin: 16px 0; border-radius: 4px;">
+        {% for error in form.non_field_errors %}
+        <p style="color: #cf1322; margin: 0;">{{ error }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+      
+      {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}：</label>
+        {{ field }}
+        {% if field.errors %}
+        <div style="color: #cf1322; margin-top: 5px;">
+          {% for error in field.errors %}
+          <p style="margin: 0;">{{ error }}</p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      
+      <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+        <button type="submit" class="btn btn-primary">保存修改</button>
+        <a href="{% url 'plan_detail' plan.id %}" class="btn btn-secondary">取消</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

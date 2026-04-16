@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-6 text-center">管理员统计仪表板</h1>
+    
+    <!-- 筛选表单 -->
+    <form method="get" class="mb-6 p-4 bg-white rounded-lg shadow">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">家属</label>
+                <select name="family_id" id="family-select" class="form-input w-full">
+                    <option value="">全部家属</option>
+                    {% for family in families %}
+                    <option value="{{ family.id }}" {% if family_id == family.id|stringformat:"s" %}selected{% endif %}>
+                        {{ family.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">老人</label>
+                <select name="elder_id" id="elder-select" class="form-input w-full">
+                    <option value="">全部老人</option>
+                    {% for elder in elders %}
+                    <option value="{{ elder.id }}" {% if elder_id == elder.id|stringformat:"s" %}selected{% endif %}>
+                        {{ elder.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">图表类型</label>
+                <div class="flex space-x-2">
+                    <button type="submit" name="chart_type" value="bar" class="px-3 py-1 rounded {% if chart_type == 'bar' %}bg-blue-500 text-white{% else %}bg-gray-200 text-gray-800 hover:bg-gray-300{% endif %}">
+                        柱状图
+                    </button>
+                    <button type="submit" name="chart_type" value="line" class="px-3 py-1 rounded {% if chart_type == 'line' %}bg-blue-500 text-white{% else %}bg-gray-200 text-gray-800 hover:bg-gray-300{% endif %}">
+                        折线图
+                    </button>
+                    <button type="submit" name="chart_type" value="pie" class="px-3 py-1 rounded {% if chart_type == 'pie' %}bg-blue-500 text-white{% else %}bg-gray-200 text-gray-800 hover:bg-gray-300{% endif %}">
+                        饼图
+                    </button>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">时间范围</label>
+                <div class="flex space-x-2">
+                    <button type="submit" name="time_range" value="7d" class="px-3 py-1 rounded {% if time_range == '7d' %}bg-blue-500 text-white{% else %}bg-gray-200 text-gray-800 hover:bg-gray-300{% endif %}">
+                        近7天
+                    </button>
+                    <button type="submit" name="time_range" value="30d" class="px-3 py-1 rounded {% if time_range == '30d' %}bg-blue-500 text-white{% else %}bg-gray-200 text-gray-800 hover:bg-gray-300{% endif %}">
+                        近30天
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+    
+    <!-- 图表容器 -->
+    <div class="bg-white p-6 rounded-lg shadow mb-8">
+        <h2 class="text-lg font-semibold mb-4">
+            {% if chart_type == 'bar' %}近7天每日漏服次数
+            {% elif chart_type == 'line' %}近30天完成率趋势
+            {% elif chart_type == 'pie' %}各老人漏服占比
+            {% endif %}
+        </h2>
+        <div class="flex justify-center">
+            <div class="w-full max-w-4xl">
+                <canvas id="statsChart"></canvas>
+            </div>
+        </div>
+        <div class="mt-4 flex justify-center">
+            <button id="exportChart" class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600">
+                导出图表
+            </button>
+        </div>
+    </div>
+    
+    <!-- 明细统计链接 -->
+    <div class="text-center">
+        <a href="{% url 'admin_stats_detail' %}" class="inline-block px-6 py-3 bg-blue-500 text-white rounded hover:bg-blue-600">
+            查看明细统计
+        </a>
+    </div>
+</div>
+
+<!-- Chart.js 引入 -->
+<script src="{% static 'js/chart.min.js' %}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 初始化图表
+        const ctx = document.getElementById('statsChart').getContext('2d');
+        
+        // 获取图表数据
+        fetch('{% url 'stats_chart_data' %}?chart_type={{ chart_type }}&time_range={{ time_range }}&family_id={{ family_id }}&elder_id={{ elder_id }}')
+            .then(response => response.json())
+            .then(data => {
+                // 检查是否有数据
+                if (data.labels.length === 0) {
+                    // 显示无数据提示
+                    const chartContainer = document.getElementById('statsChart').parentElement;
+                    chartContainer.innerHTML = '<div class="text-center py-12 text-gray-500">暂无数据</div>';
+                    return;
+                }
+                
+                // 创建图表
+                const chart = new Chart(ctx, {
+                    type: '{{ chart_type }}',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            },
+                            legend: {
+                                position: 'top',
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+                
+                // 导出图表功能
+                document.getElementById('exportChart').addEventListener('click', function() {
+                    const image = chart.toBase64Image();
+                    const link = document.createElement('a');
+                    link.download = 'chart.png';
+                    link.href = image;
+                    link.click();
+                });
+            })
+            .catch(error => console.error('获取图表数据失败:', error));
+        
+        // 家属选择变化时，更新老人下拉
+        document.getElementById('family-select').addEventListener('change', function() {
+            const familyId = this.value;
+            const elderSelect = document.getElementById('elder-select');
+            
+            // 清空老人下拉
+            elderSelect.innerHTML = '<option value="">全部老人</option>';
+            
+            // 如果选择了家属，获取该家属的老人
+            if (familyId) {
+                fetch(`/elders/admin/elders/?family=${familyId}`)
+                    .then(response => response.text())
+                    .then(html => {
+                        // 解析HTML获取老人列表
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, 'text/html');
+                        const elders = doc.querySelectorAll('select[name="elderly"] option');
+                        
+                        elders.forEach(option => {
+                            if (option.value) {
+                                const newOption = document.createElement('option');
+                                newOption.value = option.value;
+                                newOption.textContent = option.textContent;
+                                elderSelect.appendChild(newOption);
+                            }
+                        });
+                    })
+                    .catch(error => console.error('获取老人列表失败:', error));
+            }
+        });
+    });
+</script>
+{% endblock %}

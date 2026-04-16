@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}老人管理{% endblock %}
+
+{% block content %}
+  <div style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h2 class="form-title">老人管理</h2>
+      <a href="{% url 'elder_add' %}" class="btn btn-primary" style="width: auto;">添加老人</a>
+    </div>
+    
+    <!-- 搜索和筛选 -->
+    <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+      <form method="get" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <input type="text" name="search" placeholder="搜索姓名" value="{{ search }}" class="form-input" style="width: 200px;">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <select name="gender" class="form-input" style="width: 100px;">
+            <option value="">全部</option>
+            <option value="男" {% if gender == '男' %}selected{% endif %}>男</option>
+            <option value="女" {% if gender == '女' %}selected{% endif %}>女</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: auto; height: 44px;">搜索</button>
+      </form>
+    </div>
+    
+    <!-- 老人总数 -->
+    <p style="margin-bottom: 10px;">共 <strong>{{ total_count }}</strong> 位老人</p>
+    
+    <table class="table">
+      <thead>
+        <tr>
+          <th>姓名</th>
+          <th>性别</th>
+          <th>年龄</th>
+          <th>备注</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for elder in page_obj %}  <!-- 使用page_obj替代elders -->
+          <tr>
+            <td>{{ elder.name }}</td>
+            <td>{{ elder.gender }}</td>
+            <td>{{ elder.age|default:'-' }}</td>
+            <td>{{ elder.remark|default:'-' }}</td>
+            <td>
+              <div class="action-buttons">
+                <a href="{% url 'elder_edit' elder.id %}" class="btn btn-secondary">编辑</a>
+                <a href="{% url 'elder_delete' elder.id %}" class="btn btn-danger">删除</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" style="text-align: center;">暂无老人信息，请点击上方按钮添加</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    
+    <!-- 分页组件 -->
+    {% include 'includes/pagination.html' %}
+  </div>
+{% endblock %}

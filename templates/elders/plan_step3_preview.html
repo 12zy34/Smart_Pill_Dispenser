@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}添加服药计划 - 预览{% endblock %}
+
+{% block content %}
+  <div class="form-container">
+    <h2 class="form-title">添加服药计划 - 预览</h2>
+    
+    <div style="background: #f9f9f9; border: 1px solid #e8e8e8; padding: 20px; margin: 20px 0; border-radius: 4px;">
+      <h3>服药计划详情</h3>
+      <table style="width: 100%; margin-top: 15px;">
+        <tr>
+          <td style="width: 120px; font-weight: bold;">老人：</td>
+          <td>{{ plan_data.elderly_name }}</td>
+        </tr>
+        <tr>
+          <td style="width: 120px; font-weight: bold;">药物名称：</td>
+          <td>{{ plan_data.medication_name }}</td>
+        </tr>
+        <tr>
+          <td style="width: 120px; font-weight: bold;">剂量：</td>
+          <td>{{ plan_data.dose }}</td>
+        </tr>
+        <tr>
+          <td style="width: 120px; font-weight: bold;">服药时间：</td>
+          <td>{{ plan_data.medication_time_display }}</td>
+        </tr>
+        <tr>
+          <td style="width: 120px; font-weight: bold;">服药频率：</td>
+          <td>{{ plan_data.frequency }}</td>
+        </tr>
+        <tr>
+          <td style="width: 120px; font-weight: bold;">生效日期：</td>
+          <td>{{ plan_data.effective_date }}</td>
+        </tr>
+        <tr>
+          <td style="width: 120px; font-weight: bold;">备注：</td>
+          <td>{{ plan_data.remark|default:'无' }}</td>
+        </tr>
+      </table>
+    </div>
+    
+    {% if dose_warning %}
+    <div style="background: #fffbe6; border: 1px solid #ffe58f; padding: 16px; margin: 16px 0; border-radius: 4px;">
+      <p style="color: #d48806; margin: 0;">{{ dose_warning }}</p>
+    </div>
+    {% else %}
+    <div style="background: #fff2f0; border: 1px solid #ffccc7; padding: 16px; margin: 16px 0; border-radius: 4px;">
+      <p style="color: #cf1322; margin: 0;">剂量合理性警告：请确保剂量合理，遵循医生建议。</p>
+    </div>
+    {% endif %}
+    
+    <form method="post">
+      {% csrf_token %}
+      <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+        <button type="submit" class="btn btn-primary">确认保存</button>
+        <a href="{% url 'plan_add' %}?step=2" class="btn btn-secondary">返回修改</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

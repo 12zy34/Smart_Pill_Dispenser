@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}用户管理{% endblock %}
+
+{% block content %}
+  <div style="max-width: 800px; margin: 0 auto;">
+    <h2 class="form-title">家属账号管理</h2>
+    
+    <table class="table">
+      <thead>
+        <tr>
+          <th>手机号</th>
+          <th>状态</th>
+          <th>创建时间</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>{{ user.phone }}</td>
+            <td>
+              {% if user.status == 'ENABLED' %}
+                <span style="color: var(--success-color);">启用</span>
+              {% else %}
+                <span style="color: var(--error-color);">禁用</span>
+              {% endif %}
+            </td>
+            <td>{{ user.create_time|date:'Y-m-d H:i:s' }}</td>
+            <td>
+              <div class="action-buttons">
+                {% if user.status == 'ENABLED' %}
+                  <button class="btn btn-danger" onclick="toggleUserStatus({{ user.id }}, 'DISABLED')">禁用</button>
+                {% else %}
+                  <button class="btn btn-success" onclick="toggleUserStatus({{ user.id }}, 'ENABLED')">启用</button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4" style="text-align: center;">暂无家属账号</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    
+    <!-- 分页组件 -->
+    {% if paginator.num_pages > 1 %}
+      <div class="pagination">
+        {% if users.has_previous %}
+          <li><a href="?page={{ users.previous_page_number }}">上一页</a></li>
+        {% endif %}
+        
+        {% for page_num in paginator.page_range %}
+          <li class="{% if users.number == page_num %}active{% endif %}">
+            <a href="?page={{ page_num }}">{{ page_num }}</a>
+          </li>
+        {% endfor %}
+        
+        {% if users.has_next %}
+          <li><a href="?page={{ users.next_page_number }}">下一页</a></li>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div id="confirmModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h3 class="modal-title" id="modalTitle">确认操作</h3>
+      <p id="modalMessage">确定要执行此操作吗？</p>
+      <div class="modal-buttons">
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-danger" id="confirmBtn">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <form id="toggleForm" method="post" action="{% url 'user_toggle' %}">
+    {% csrf_token %}
+    <input type="hidden" id="user_id" name="user_id">
+    <input type="hidden" id="status" name="status">
+  </form>
+
+  <script>
+    // 确认弹窗
+    let currentUserId = null;
+    let currentStatus = null;
+    
+    function toggleUserStatus(userId, status) {
+      currentUserId = userId;
+      currentStatus = status;
+      
+      const modal = document.getElementById('confirmModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalMessage = document.getElementById('modalMessage');
+      
+      if (status === 'DISABLED') {
+        modalTitle.textContent = '确认禁用';
+        modalMessage.textContent = '确定要禁用此账号吗？禁用后该账号将无法登录。';
+      } else {
+        modalTitle.textContent = '确认启用';
+        modalMessage.textContent = '确定要启用此账号吗？启用后该账号将可以登录。';
+      }
+      
+      modal.style.display = 'flex';
+    }
+    
+    function closeModal() {
+      document.getElementById('confirmModal').style.display = 'none';
+      currentUserId = null;
+      currentStatus = null;
+    }
+    
+    document.getElementById('confirmBtn').addEventListener('click', function() {
+      if (currentUserId && currentStatus) {
+        document.getElementById('user_id').value = currentUserId;
+        document.getElementById('status').value = currentStatus;
+        document.getElementById('toggleForm').submit();
+      }
+    });
+    
+    // 点击模态框外部关闭
+    window.addEventListener('click', function(event) {
+      const modal = document.getElementById('confirmModal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+  </script>
+{% endblock %}

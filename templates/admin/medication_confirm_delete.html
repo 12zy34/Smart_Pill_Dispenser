@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>删除药品</h2>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3>确认删除</h3>
+        </div>
+        <div class="card-body">
+            <p>您确定要删除药品 <strong>{{ medication.name }}</strong> 吗？</p>
+            
+            {% if plan_count > 0 %}
+            <div class="alert alert-warning">
+                警告：该药品已关联 {{ plan_count }} 个服药计划。删除后，这些计划中的药品名称将保留，但不再与常用药品关联。
+            </div>
+            {% endif %}
+            
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">确认删除</button>
+                <a href="{% url 'medication_list' %}" class="btn btn-secondary ml-2">取消</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

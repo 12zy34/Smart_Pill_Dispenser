@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-6 text-center">删除服药记录</h1>
+    
+    <div class="max-w-md mx-auto bg-white p-6 rounded-lg shadow">
+        <div class="mb-4">
+            <p class="mb-2"><strong>老人：</strong>{{ record.elderly.name }}</p>
+            <p class="mb-2"><strong>药品：</strong>{{ record.plan.medication_name }}</p>
+            <p class="mb-2"><strong>状态：</strong>{{ record.get_medication_status_display }}</p>
+            <p class="mb-2"><strong>实际时间：</strong>{{ record.actual_time|date:'Y-m-d H:i' }}</p>
+            <p class="mb-2"><strong>录入时间：</strong>{{ record.create_time|date:'Y-m-d H:i' }}</p>
+        </div>
+        
+        {% if not is_today %}
+        <div class="p-4 bg-yellow-100 border-l-4 border-yellow-500 mb-4">
+            <p class="text-yellow-700">该记录已超过1天，删除后无法恢复。</p>
+        </div>
+        {% endif %}
+        
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div class="flex space-x-4">
+                <button type="submit" name="confirm" value="yes" class="flex-1 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+                    确认删除
+                </button>
+                <a href="{% url 'record_list' %}" class="flex-1 bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 text-center">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

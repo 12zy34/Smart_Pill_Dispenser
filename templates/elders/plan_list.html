@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}服药计划管理{% endblock %}
+
+{% block content %}
+  <div style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h2 class="form-title">服药计划管理</h2>
+      <div style="display: flex; gap: 10px;">
+        <a href="{% url 'plan_add' %}" class="btn btn-primary" style="width: auto;">添加服药计划</a>
+        <a href="{% url 'plan_export' %}" class="btn btn-success" style="width: auto;">导出Excel</a>
+        <a href="{% url 'plan_export' %}?format=csv" class="btn btn-info" style="width: auto;">导出CSV</a>
+      </div>
+    </div>
+    
+    <table class="table">
+      <thead>
+        <tr>
+          <th>药物名称</th>
+          <th>老人</th>
+          <th>服药时间</th>
+          <th>频率</th>
+          <th>状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for plan in plans %}
+          <tr>
+            <td>{{ plan.medication_name }}</td>
+            <td>{{ plan.elderly.name }}</td>
+            <td>{{ plan.medication_time }}</td>
+            <td>{{ plan.frequency }}</td>
+            <td>
+              {% if plan.status == 'PENDING' %}
+              <span style="background: #f5f5f5; border: 1px solid #d9d9d9; color: #595959; padding: 4px 8px; border-radius: 12px; font-size: 12px;">待生效</span>
+              {% elif plan.status == 'ENABLED' %}
+              <span style="background: #f6ffed; border: 1px solid #b7eb8f; color: #52c41a; padding: 4px 8px; border-radius: 12px; font-size: 12px;">已生效</span>
+              {% else %}
+              <span style="background: #fff1f0; border: 1px solid #ffccc7; color: #cf1322; padding: 4px 8px; border-radius: 12px; font-size: 12px;">已禁用</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="action-buttons">
+                <a href="{% url 'plan_detail' plan.id %}" class="btn btn-secondary">详情</a>
+                <a href="{% url 'plan_edit' plan.id %}" class="btn btn-primary">修改</a>
+                {% if plan.status == 'PENDING' %}
+                <a href="{% url 'plan_toggle_status' plan.id 'enable' %}" class="btn btn-success">生效</a>
+                {% elif plan.status == 'ENABLED' %}
+                <a href="{% url 'plan_toggle_status' plan.id 'disable' %}" class="btn btn-warning">失效</a>
+                {% endif %}
+                <a href="{% url 'plan_delete' plan.id %}" class="btn btn-danger">删除</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" style="text-align: center;">暂无服药计划，请点击上方按钮添加</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

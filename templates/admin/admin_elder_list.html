@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}管理员 - 老人列表{% endblock %}
+
+{% block content %}
+  <div style="max-width: 1000px; margin: 0 auto;">
+    <h2 class="form-title">管理员 - 老人列表</h2>
+    
+    <!-- 筛选表单 -->
+    <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+      <form method="get" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="family">家属：</label>
+          <select name="family" id="family" class="form-input" style="width: 200px;">
+            <option value="">全部</option>
+            {% for family_id, family_name in families %}
+            <option value="{{ family_id }}" {% if selected_family == family_id|stringformat:'s' %}selected{% endif %}>{{ family_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: auto; height: 44px;">筛选</button>
+      </form>
+    </div>
+    
+    <table class="table">
+      <thead>
+        <tr>
+          <th>老人姓名</th>
+          <th>性别</th>
+          <th>年龄</th>
+          <th>家属</th>
+          <th>创建时间</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for elder in elders %}
+          <tr>
+            <td>{{ elder.name }}</td>
+            <td>{{ elder.gender }}</td>
+            <td>{{ elder.age|default:'-' }}</td>
+            <td>{{ elder.family.username }}</td>
+            <td>{{ elder.create_time }}</td>
+            <td>
+              <div class="action-buttons">
+                <a href="{% url 'admin_elder_detail' elder.id %}" class="btn btn-secondary">详情</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" style="text-align: center;">暂无老人信息</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

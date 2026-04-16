@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>系统配置管理</h2>
+    
+    {% if messages %}
+    <div class="alert alert-info">
+        {% for message in messages %}
+        <p>{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>漏服判断设置</h3>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="missed_judge_minutes">漏服判断时长（分钟）</label>
+                    <input type="number" class="form-control" id="missed_judge_minutes" name="missed_judge_minutes" value="{{ config.missed_judge_minutes }}" min="5" max="30" required>
+                    <small class="form-text text-muted">范围：5-30分钟，默认15分钟</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>密码设置</h3>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="password_min_length">密码最小长度</label>
+                    <input type="number" class="form-control" id="password_min_length" name="password_min_length" value="{{ config.password_min_length }}" min="6" max="16" required>
+                    <small class="form-text text-muted">范围：6-16，默认6</small>
+                </div>
+                <div class="form-group">
+                    <label for="password_require_complex">密码复杂度要求</label>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="password_require_complex" name="password_require_complex" {% if config.password_require_complex %}checked{% endif %}>
+                        <label class="form-check-label" for="password_require_complex">启用密码复杂度要求</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>分页设置</h3>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="page_size">分页大小</label>
+                    <input type="number" class="form-control" id="page_size" name="page_size" value="{{ config.page_size }}" min="5" max="20" required>
+                    <small class="form-text text-muted">范围：5-20，默认10</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>备份设置</h3>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="backup_time">备份时间</label>
+                    <input type="time" class="form-control" id="backup_time" name="backup_time" value="{{ config.backup_time|date:'H:i' }}" required>
+                    <small class="form-text text-muted">默认：02:00</small>
+                </div>
+                <div class="form-group">
+                    <label for="backup_keep_days">备份保留天数</label>
+                    <input type="number" class="form-control" id="backup_keep_days" name="backup_keep_days" value="{{ config.backup_keep_days }}" min="7" max="30" required>
+                    <small class="form-text text-muted">范围：7-30，默认7</small>
+                </div>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">保存配置</button>
+    </form>
+</div>
+{% endblock %}

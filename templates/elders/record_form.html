@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-6 text-center">{{ title }}</h1>
+    
+    {% if limited %}
+    <div class="max-w-md mx-auto p-4 bg-yellow-100 border-l-4 border-yellow-500 mb-6">
+        <p class="text-yellow-700">该记录已超过1天，仅可修改备注</p>
+    </div>
+    {% endif %}
+    
+    <div class="max-w-md mx-auto bg-white p-6 rounded-lg shadow">
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            <!-- 老人选择 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">老人</label>
+                {{ form.elderly }}
+                {% if form.elderly.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ form.elderly.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- 计划选择 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">服药计划</label>
+                {{ form.plan }}
+                {% if form.plan.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ form.plan.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- 服药状态 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">服药状态</label>
+                {{ form.medication_status }}
+                {% if form.medication_status.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ form.medication_status.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- 实际服药时间 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">实际服药时间</label>
+                {{ form.actual_time }}
+                {% if form.actual_time.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ form.actual_time.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- 备注 -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                {{ form.remark }}
+                {% if form.remark.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ form.remark.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- 全局错误 -->
+            {% if form.non_field_errors %}
+            <div class="text-red-500 text-xs">
+                {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <!-- 操作按钮 -->
+            <div class="flex space-x-4">
+                <button type="submit" class="flex-1 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                    保存
+                </button>
+                <a href="{% url 'record_list' %}" class="flex-1 bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 text-center">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// 老人选择变化时，动态更新计划选项
+document.getElementById('id_elderly').addEventListener('change', function() {
+    const elderlyId = this.value;
+    const planSelect = document.getElementById('id_plan');
+    
+    // 清空现有选项
+    planSelect.innerHTML = '<option value="">请选择服药计划</option>';
+    
+    // 如果选择了老人，加载对应的计划
+    if (elderlyId) {
+        fetch(`{% url 'get_plans_by_elderly' %}?elderly_id=${elderlyId}`)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(plan => {
+                    const option = document.createElement('option');
+                    option.value = plan.id;
+                    option.textContent = `${plan.medication_name} (${plan.medication_time})`;
+                    planSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error loading plans:', error));
+    }
+});
+
+// 页面加载时，如果已经选择了老人，加载对应的计划
+window.onload = function() {
+    const elderlySelect = document.getElementById('id_elderly');
+    if (elderlySelect.value) {
+        elderlySelect.dispatchEvent(new Event('change'));
+    }
+};
+</script>
+{% endblock %}

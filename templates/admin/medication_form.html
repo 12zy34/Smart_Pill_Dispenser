@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>{% if medication %}编辑药品{% else %}添加药品{% endif %}</h2>
+    
+    {% if error %}
+    <div class="alert alert-danger">
+        {{ error }}
+    </div>
+    {% endif %}
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3>药品信息</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="name">药品名称</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ medication.name|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="normal_dose">常规剂量</label>
+                    <input type="text" class="form-control" id="normal_dose" name="normal_dose" value="{{ medication.normal_dose|default:'' }}" required>
+                </div>
+                <button type="submit" class="btn btn-primary">保存</button>
+                <a href="{% url 'medication_list' %}" class="btn btn-secondary ml-2">取消</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

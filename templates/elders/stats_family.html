@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-6 text-center">服药统计</h1>
+    
+    <!-- 日期筛选 -->
+    <form method="get" class="mb-6 p-4 bg-white rounded-lg shadow">
+        <div class="flex flex-wrap items-center gap-4">
+            <div class="flex space-x-2">
+                <button type="submit" name="range" value="today" class="px-4 py-2 rounded {% if range_type == 'today' %}bg-blue-500 text-white{% else %}bg-gray-200 text-gray-800 hover:bg-gray-300{% endif %}">
+                    今日
+                </button>
+                <button type="submit" name="range" value="week" class="px-4 py-2 rounded {% if range_type == 'week' %}bg-blue-500 text-white{% else %}bg-gray-200 text-gray-800 hover:bg-gray-300{% endif %}">
+                    本周
+                </button>
+                <button type="submit" name="range" value="month" class="px-4 py-2 rounded {% if range_type == 'month' %}bg-blue-500 text-white{% else %}bg-gray-200 text-gray-800 hover:bg-gray-300{% endif %}">
+                    本月
+                </button>
+                <button type="submit" name="range" value="year" class="px-4 py-2 rounded {% if range_type == 'year' %}bg-blue-500 text-white{% else %}bg-gray-200 text-gray-800 hover:bg-gray-300{% endif %}">
+                    本年
+                </button>
+            </div>
+            <div class="flex-1"></div>
+            <div class="flex items-center space-x-2">
+                <input type="date" name="start_date" value="{{ start_date_str|default:start_date|date:'Y-m-d' }}" class="form-input">
+                <span>至</span>
+                <input type="date" name="end_date" value="{{ end_date_str|default:end_date|date:'Y-m-d' }}" class="form-input">
+                <button type="submit" name="range" value="custom" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+                    自定义
+                </button>
+            </div>
+        </div>
+    </form>
+    
+    <!-- 统计卡片 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- 服药完成率 -->
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-gray-500 text-sm font-medium mb-2">服药完成率</h3>
+            <p class="text-3xl font-bold text-blue-600">{{ stats.medication_completion_rate|floatformat:1 }}%</p>
+            <p class="text-sm text-gray-500 mt-2">{{ stats.actual_count }}/{{ stats.planned_count }} 次</p>
+        </div>
+        
+        <!-- 漏服次数 -->
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-gray-500 text-sm font-medium mb-2">漏服次数</h3>
+            <p class="text-3xl font-bold text-red-600">{{ stats.missed_count }}</p>
+            <p class="text-sm text-gray-500 mt-2">系统判定的漏服预警</p>
+        </div>
+        
+        <!-- 计划执行率 -->
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-gray-500 text-sm font-medium mb-2">计划执行率</h3>
+            <p class="text-3xl font-bold text-green-600">{{ stats.plan_execution_rate|floatformat:1 }}%</p>
+            <p class="text-sm text-gray-500 mt-2">{{ stats.recorded_count }}/{{ stats.planned_count }} 次</p>
+        </div>
+        
+        <!-- 预警处理率 -->
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-gray-500 text-sm font-medium mb-2">预警处理率</h3>
+            <p class="text-3xl font-bold text-purple-600">{{ stats.alert_handled_rate|floatformat:1 }}%</p>
+            <p class="text-sm text-gray-500 mt-2">{{ stats.handled_alerts }}/{{ stats.total_alerts }} 次</p>
+        </div>
+    </div>
+    
+    <!-- 明细表格 -->
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <h2 class="text-lg font-semibold p-4 border-b">每日服药明细</h2>
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">日期</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">应服次数</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">实服次数</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">漏服次数</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">完成率</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for detail in stats.daily_details %}
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ detail.date|date:'Y-m-d' }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ detail.planned_count }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ detail.actual_count }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ detail.missed_count }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full {% if detail.completion_rate >= 100 %}bg-green-100 text-green-800{% elif detail.completion_rate >= 80 %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ detail.completion_rate|floatformat:1 }}%
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-6 py-4 text-center text-gray-500">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- 老人统计 -->
+    {% if elders %}
+    <div class="mt-8">
+        <h2 class="text-lg font-semibold mb-4">老人统计</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for elder in elders %}
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-medium mb-4">{{ elder.name }}</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-sm text-gray-500">服药完成率</p>
+                        <p class="font-semibold">{{ elder_stats|default:'--' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">漏服次数</p>
+                        <p class="font-semibold">{{ elder_stats|default:'--' }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

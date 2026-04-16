@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-6 text-center">管理员明细统计</h1>
+    
+    <!-- 筛选表单 -->
+    <form method="get" class="mb-6 p-4 bg-white rounded-lg shadow">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">家属</label>
+                <select name="family" id="family-select" class="form-input w-full">
+                    <option value="">全部家属</option>
+                    {% for family in families %}
+                    <option value="{{ family.id }}" {% if selected_family == family.id|stringformat:"s" %}selected{% endif %}>
+                        {{ family.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">老人</label>
+                <select name="elderly" id="elder-select" class="form-input w-full">
+                    <option value="">全部老人</option>
+                    {% for elderly in elderlys %}
+                    <option value="{{ elderly.id }}" {% if selected_elderly == elderly.id|stringformat:"s" %}selected{% endif %}>
+                        {{ elderly.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">日期范围</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="date" name="start_date" value="{{ start_date }}" class="form-input">
+                    <input type="date" name="end_date" value="{{ end_date }}" class="form-input">
+                </div>
+            </div>
+            <div class="flex items-end space-x-2">
+                <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+                    筛选
+                </button>
+                <a href="{% url 'stats_export' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600">
+                    导出
+                </a>
+            </div>
+        </div>
+    </form>
+    
+    <!-- 明细表格 -->
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">家属</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">老人姓名</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">药品名称</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">服药时间</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">备注</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for record in page_obj %}
+                <tr>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ record.family.username }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ record.elderly.name }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ record.plan.medication_name }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ record.actual_time|date:'Y-m-d H:i' }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if record.medication_status == 'TAKEN' %}
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">已服</span>
+                        {% elif record.medication_status == 'MAKEUP' %}
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">补服</span>
+                        {% elif record.medication_status == 'MISSED' %}
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">漏服</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">{{ record.remark|default:'-' }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-4 text-center text-gray-500">暂无数据</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- 分页 -->
+    {% if page_obj.has_other_pages %}
+    <div class="mt-6 flex justify-center">
+        <nav class="inline-flex rounded-md shadow">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET %}&{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}{% endif %}" class="px-3 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                上一页
+            </a>
+            {% endif %}
+            
+            {% for i in page_obj.paginator.page_range %}
+            {% if page_obj.number == i %}
+            <span class="px-3 py-2 border border-gray-300 bg-blue-50 text-sm font-medium text-blue-600">
+                {{ i }}
+            </span>
+            {% else %}
+            <a href="?page={{ i }}{% if request.GET %}&{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}{% endif %}" class="px-3 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                {{ i }}
+            </a>
+            {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET %}&{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}{% endif %}" class="px-3 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                下一页
+            </a>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+    
+    <!-- 返回仪表板 -->
+    <div class="mt-6 text-center">
+        <a href="{% url 'admin_stats_dashboard' %}" class="inline-block px-6 py-3 bg-blue-500 text-white rounded hover:bg-blue-600">
+            返回统计仪表板
+        </a>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 家属选择变化时，更新老人下拉
+        document.getElementById('family-select').addEventListener('change', function() {
+            const familyId = this.value;
+            const elderSelect = document.getElementById('elder-select');
+            
+            // 清空老人下拉
+            elderSelect.innerHTML = '<option value="">全部老人</option>';
+            
+            // 如果选择了家属，获取该家属的老人
+            if (familyId) {
+                fetch(`/elders/admin/elders/?family=${familyId}`)
+                    .then(response => response.text())
+                    .then(html => {
+                        // 解析HTML获取老人列表
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, 'text/html');
+                        const elders = doc.querySelectorAll('select[name="elderly"] option');
+                        
+                        elders.forEach(option => {
+                            if (option.value) {
+                                const newOption = document.createElement('option');
+                                newOption.value = option.value;
+                                newOption.textContent = option.textContent;
+                                elderSelect.appendChild(newOption);
+                            }
+                        });
+                    })
+                    .catch(error => console.error('获取老人列表失败:', error));
+            }
+        });
+    });
+</script>
+{% endblock %}

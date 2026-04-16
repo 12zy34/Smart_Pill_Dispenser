@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}保存草稿成功{% endblock %}
+
+{% block content %}
+  <div class="form-container">
+    <h2 class="form-title">保存草稿成功</h2>
+    <p>草稿已成功保存，您可以在下次添加服药计划时加载此草稿。</p>
+    <a href="{% url 'plan_add' %}?step=2&draft_id={{ draft_id }}" class="btn btn-primary">继续编辑</a>
+    <a href="{% url 'plan_add' %}" class="btn btn-secondary" style="margin-top: 10px; display: block;">返回</a>
+  </div>
+{% endblock %}

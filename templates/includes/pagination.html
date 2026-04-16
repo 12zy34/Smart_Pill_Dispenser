@@ -1,0 +1,17 @@
+{% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <li><a href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if gender %}&gender={{ gender }}{% endif %}">上一页</a></li>
+    {% endif %}
+    
+    {% for page_num in page_obj.paginator.page_range %}
+      <li class="{% if page_obj.number == page_num %}active{% endif %}">
+        <a href="?page={{ page_num }}{% if search %}&search={{ search }}{% endif %}{% if gender %}&gender={{ gender }}{% endif %}">{{ page_num }}</a>
+      </li>
+    {% endfor %}
+    
+    {% if page_obj.has_next %}
+      <li><a href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if gender %}&gender={{ gender }}{% endif %}">下一页</a></li>
+    {% endif %}
+  </div>
+{% endif %}

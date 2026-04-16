@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-6 text-center">预警详情</h1>
+    
+    <div class="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow">
+        <!-- 预警基本信息 -->
+        <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+            <h2 class="text-lg font-semibold mb-4">基本信息</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-sm text-gray-500">家属</p>
+                    <p class="font-medium">{{ alert.family.username }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">老人</p>
+                    <p class="font-medium">{{ alert.elderly.name }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">药品名称</p>
+                    <p class="font-medium">{{ alert.plan.medication_name }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">计划时间</p>
+                    <p class="font-medium">{{ alert.plan.medication_time }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">预警时间</p>
+                    <p class="font-medium">{{ alert.alert_time|date:'Y-m-d H:i' }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">预警类型</p>
+                    <p class="font-medium">{{ alert.get_alert_type_display }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 处理信息 -->
+        <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+            <h2 class="text-lg font-semibold mb-4">处理信息</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-sm text-gray-500">处理状态</p>
+                    <p class="font-medium">
+                        {% if alert.handle_status == 'UNHANDLED' %}
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">未处理</span>
+                        {% elif alert.handle_status == 'HANDLED_MAKEUP' %}
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">已处理-补服</span>
+                        {% elif alert.handle_status == 'HANDLED_NO_MAKEUP' %}
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">已处理-不补服</span>
+                        {% else %}
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">已纠正</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">处理方式</p>
+                    <p class="font-medium">{{ alert.get_handle_method_display|default:'-' }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">处理时间</p>
+                    <p class="font-medium">{{ alert.handle_time|date:'Y-m-d H:i'|default:'-' }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">处理人</p>
+                    <p class="font-medium">{{ alert.handle_user.username|default:'-' }}</p>
+                </div>
+                <div class="col-span-2">
+                    <p class="text-sm text-gray-500">处理备注</p>
+                    <p class="font-medium">{{ alert.handle_remark|default:'-' }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 操作按钮 -->
+        <div class="flex space-x-4">
+            <a href="{% url 'admin_alert_correct' alert.id %}" class="flex-1 bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 text-center">
+                修正预警
+            </a>
+            <a href="{% url 'admin_alert_list' %}" class="flex-1 bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 text-center">
+                返回列表
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

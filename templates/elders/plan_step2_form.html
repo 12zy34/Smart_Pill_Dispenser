@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}添加服药计划 - 填写信息{% endblock %}
+
+{% block content %}
+  <div class="form-container">
+    <h2 class="form-title">添加服药计划 - 填写信息</h2>
+    
+    {% if drafts %}
+    <div style="background: #f0f9ff; border: 1px solid #e1f5fe; padding: 16px; margin: 16px 0; border-radius: 4px;">
+      <h4>已保存的草稿</h4>
+      <ul style="margin-top: 10px;">
+        {% for draft in drafts %}
+        <li style="margin-bottom: 5px;">
+          <a href="{% url 'plan_add' %}?step=2&draft_id={{ draft.id }}" style="color: #1976d2;">
+            草稿 - {{ draft.create_time|date:'Y-m-d H:i' }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    
+    <form method="post" id="plan_form">
+      {% csrf_token %}
+      
+      {% if form.non_field_errors %}
+      <div style="background: #fff2f0; border: 1px solid #ffccc7; padding: 16px; margin: 16px 0; border-radius: 4px;">
+        {% for error in form.non_field_errors %}
+        <p style="color: #cf1322; margin: 0;">{{ error }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+      
+      {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}：</label>
+        {{ field }}
+        {% if field.errors %}
+        <div style="color: #cf1322; margin-top: 5px;">
+          {% for error in field.errors %}
+          <p style="margin: 0;">{{ error }}</p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      
+      <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+        <button type="submit" class="btn btn-primary">下一步</button>
+        <button type="button" id="save_draft" class="btn btn-secondary">暂存草稿</button>
+        <a href="{% url 'plan_add' %}" class="btn btn-secondary">取消</a>
+      </div>
+    </form>
+  </div>
+  
+  <script>
+    document.getElementById('save_draft').addEventListener('click', function() {
+      const form = document.getElementById('plan_form');
+      form.action = '{% url "plan_draft_save" %}';
+      form.submit();
+    });
+  </script>
+{% endblock %}

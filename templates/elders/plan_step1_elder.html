@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}添加服药计划 - 选择老人{% endblock %}
+
+{% block content %}
+  <div class="form-container">
+    <h2 class="form-title">添加服药计划 - 选择老人</h2>
+    
+    {% if elders %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>请选择老人：</label>
+        <div style="margin-top: 10px;">
+          {% for elder in elders %}
+          <div style="margin-bottom: 10px;">
+            <input type="radio" id="elder_{{ elder.id }}" name="elder_id" value="{{ elder.id }}" required>
+            <label for="elder_{{ elder.id }}" style="margin-left: 10px;">{{ elder.name }}（{{ elder.gender }}，{{ elder.age|default:'-' }}岁）</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      
+      <button type="submit" class="btn btn-primary">下一步</button>
+      <a href="{% url 'elder_list' %}" class="btn btn-secondary" style="margin-top: 10px; display: block;">取消</a>
+    </form>
+    {% else %}
+    <p>暂无老人信息，请先添加老人。</p>
+    <a href="{% url 'elder_add' %}" class="btn btn-primary">添加老人</a>
+    {% endif %}
+  </div>
+{% endblock %}
